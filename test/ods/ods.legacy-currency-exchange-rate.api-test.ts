@@ -1,0 +1,165 @@
+import { HttpStatus } from '@nestjs/common';
+import { AppConfig } from '@ukef/config/app.config';
+import { EXAMPLES } from '@ukef/constants';
+import { Api } from '@ukef-test/support/api';
+
+const {
+  domOdsVersioning: { prefixAndVersion },
+} = AppConfig();
+
+describe('/ods - currency exchange rate', () => {
+  let api: Api;
+
+  beforeAll(async () => {
+    api = await Api.create();
+  });
+
+  afterAll(async () => {
+    await api.destroy();
+  });
+
+  const baseUrl = `/api/${prefixAndVersion}/ods/currencies/exchange`;
+
+  it(`should return ${HttpStatus.OK} with a currency exchange rate when source, target and exchangeRateDate are provided`, async () => {
+    // Arrange
+    const url = `${baseUrl}?source=GBP&target=USD&exchangeRateDate=${EXAMPLES.DATE_END}`;
+
+    // Act
+    const { status, body } = await api.get(url);
+
+    // Assert
+    expect(status).toBe(HttpStatus.OK);
+
+    const expected = expect.arrayContaining([
+      expect.objectContaining({
+        id: expect.any(String),
+        sourceCurrencyId: expect.any(String),
+        targetCurrencyId: expect.any(String),
+        currencyPair: expect.any(String),
+        bidPrice: expect.any(Number),
+        askPrice: expect.any(Number),
+        lastPrice: expect.any(Number),
+        midPrice: expect.any(Number),
+        createdAt: expect.any(String),
+        lastUpdated: expect.any(String),
+        effectiveFrom: expect.any(String),
+        effectiveTo: expect.any(String),
+      }),
+    ]);
+
+    expect(body).toEqual(expected);
+  });
+
+  it(`should return ${HttpStatus.BAD_REQUEST} when source, target and exchangeRateDate are all missing`, async () => {
+    // Act
+    const { status, body } = await api.get(baseUrl);
+
+    // Assert
+    expect(status).toBe(HttpStatus.BAD_REQUEST);
+    expect(body).toEqual({
+      statusCode: HttpStatus.BAD_REQUEST,
+      message: [
+        'source must be a valid ISO4217 currency code',
+        'target must be a valid ISO4217 currency code',
+        'exchangeRateDate must be a valid ISO 8601 date string',
+      ],
+      error: 'Bad Request',
+    });
+  });
+
+  it(`should return ${HttpStatus.BAD_REQUEST} when source is missing`, async () => {
+    // Arrange
+    const url = `${baseUrl}?target=USD&exchangeRateDate=${EXAMPLES.DATE_END}`;
+
+    // Act
+    const { status, body } = await api.get(url);
+
+    // Assert
+    expect(status).toBe(HttpStatus.BAD_REQUEST);
+    expect(body).toEqual({
+      statusCode: HttpStatus.BAD_REQUEST,
+      message: ['source must be a valid ISO4217 currency code'],
+      error: 'Bad Request',
+    });
+  });
+
+  it(`should return ${HttpStatus.BAD_REQUEST} when target is missing`, async () => {
+    // Arrange
+    const url = `${baseUrl}?source=GBP&exchangeRateDate=${EXAMPLES.DATE_END}`;
+
+    // Act
+    const { status, body } = await api.get(url);
+
+    // Assert
+    expect(status).toBe(HttpStatus.BAD_REQUEST);
+    expect(body).toEqual({
+      statusCode: HttpStatus.BAD_REQUEST,
+      message: ['target must be a valid ISO4217 currency code'],
+      error: 'Bad Request',
+    });
+  });
+
+  it(`should return ${HttpStatus.BAD_REQUEST} when exchangeRateDate is missing`, async () => {
+    // Arrange
+    const url = `${baseUrl}?source=GBP&target=USD`;
+
+    // Act
+    const { status, body } = await api.get(url);
+
+    // Assert
+    expect(status).toBe(HttpStatus.BAD_REQUEST);
+    expect(body).toEqual({
+      statusCode: HttpStatus.BAD_REQUEST,
+      message: ['exchangeRateDate must be a valid ISO 8601 date string'],
+      error: 'Bad Request',
+    });
+  });
+
+  it(`should return ${HttpStatus.BAD_REQUEST} when source is not a valid ISO 4217 currency code`, async () => {
+    // Arrange
+    const url = `${baseUrl}?source=INVALID&target=USD&exchangeRateDate=${EXAMPLES.DATE_END}`;
+
+    // Act
+    const { status, body } = await api.get(url);
+
+    // Assert
+    expect(status).toBe(HttpStatus.BAD_REQUEST);
+    expect(body).toEqual({
+      statusCode: HttpStatus.BAD_REQUEST,
+      message: ['source must be a valid ISO4217 currency code'],
+      error: 'Bad Request',
+    });
+  });
+
+  it(`should return ${HttpStatus.BAD_REQUEST} when target is not a valid ISO 4217 currency code`, async () => {
+    // Arrange
+    const url = `${baseUrl}?source=GBP&target=INVALID&exchangeRateDate=${EXAMPLES.DATE_END}`;
+
+    // Act
+    const { status, body } = await api.get(url);
+
+    // Assert
+    expect(status).toBe(HttpStatus.BAD_REQUEST);
+    expect(body).toEqual({
+      statusCode: HttpStatus.BAD_REQUEST,
+      message: ['target must be a valid ISO4217 currency code'],
+      error: 'Bad Request',
+    });
+  });
+
+  it(`should return ${HttpStatus.BAD_REQUEST} when exchangeRateDate is not a valid date string`, async () => {
+    // Arrange
+    const url = `${baseUrl}?source=GBP&target=USD&exchangeRateDate=not-a-date`;
+
+    // Act
+    const { status, body } = await api.get(url);
+
+    // Assert
+    expect(status).toBe(HttpStatus.BAD_REQUEST);
+    expect(body).toEqual({
+      statusCode: HttpStatus.BAD_REQUEST,
+      message: ['exchangeRateDate must be a valid ISO 8601 date string'],
+      error: 'Bad Request',
+    });
+  });
+});
