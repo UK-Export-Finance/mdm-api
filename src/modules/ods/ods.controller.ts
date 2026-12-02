@@ -14,6 +14,7 @@ import {
   GetFacilityCategoryResponseDto,
   GetFeeTypeResponseDto,
   GetIndustryResponseDto,
+  GetInterestRateResponseDto,
   GetObligationSubtypeResponseDto,
   GetOdsAccrualFrequencyParamDto,
   GetOdsAccrualScheduleParamDto,
@@ -353,6 +354,22 @@ export class OdsController {
   })
   findFeeType(@Param() param: GetOdsFeeTypeParamDto): Promise<GetFeeTypeResponseDto> {
     return this.odsService.findFeeType(param.feeTypeCode);
+  }
+
+  @Get('interest-rates')
+  @ApiOperation({
+    summary: 'Get all currently-active interest rates from ODS',
+  })
+  @ApiOkResponse({
+    description: 'ODS interest rates',
+    isArray: true,
+    type: GetInterestRateResponseDto,
+  })
+  @ApiInternalServerErrorResponse({
+    description: 'Internal server error',
+  })
+  getLegacyInterestRates(): Promise<GetInterestRateResponseDto[]> {
+    return this.odsService.getLegacyInterestRates();
   }
 
   @Get('obligation-subtypes')

@@ -2012,7 +2012,7 @@ components:
           type: string
           example: A++
           description: Credit risk rating description
-        createdAt:
+        effectiveTo:
           type: string
           example: '2017-03-06T16:43:47.000Z'
           description: Credit risk rating created at
@@ -2031,7 +2031,7 @@ components:
       required:
         - id
         - description
-        - createdAt
+        - effectiveTo
         - updatedAt
         - effectiveFrom
         - effectiveTo
@@ -2797,12 +2797,12 @@ components:
           type: string
           example: '2021-11-09T09:39:31.000Z'
           description: Date updated
-        effectiveFromDatetime:
+        effectiveFrom:
           format: date-time
           type: string
           example: '2021-11-09T09:39:31.000Z'
           description: Effective to date
-        effectiveToDatetime:
+        effectiveTo:
           format: date-time
           type: string
           example: '9999-12-31T00:00:00.000Z'
@@ -2861,8 +2861,8 @@ components:
         - isoCode
         - createdDatetime
         - lastUpdatedDatetime
-        - effectiveFromDatetime
-        - effectiveToDatetime
+        - effectiveFrom
+        - effectiveTo
         - countryRatingDesc
         - oecdRiskCategory
         - marketRiskAppetitePublicDesc
