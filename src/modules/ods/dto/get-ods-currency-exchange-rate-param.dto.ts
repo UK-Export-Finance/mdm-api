@@ -4,14 +4,14 @@ import { EXAMPLES } from '@ukef/constants';
 
 export class GetOdsCurrencyExchangeRateQueryDto {
   @ApiProperty({
-    example: 'GBP',
+    example: EXAMPLES.CURRENCIES.USD.ISO_CODE,
     description: 'Source currency for exchange rate - Use ISO 3 alpha currency code standard',
   })
   @IsISO4217CurrencyCode()
   readonly source: string;
 
   @ApiProperty({
-    example: 'USD',
+    example: EXAMPLES.CURRENCIES.JPY.ISO_CODE,
     description: 'Target currency for exchange rate - Use ISO 3 alpha currency code standard',
   })
   @IsISO4217CurrencyCode()
@@ -21,6 +21,6 @@ export class GetOdsCurrencyExchangeRateQueryDto {
     example: EXAMPLES.DATE_END,
     description: 'The exchange rate date to retrieve. Mandatory - the ODS stored procedure does not support an undated/active lookup',
   })
-  @IsDateString()
+  @IsDateString({ strict: true })
   readonly exchangeRateDate: string;
 }

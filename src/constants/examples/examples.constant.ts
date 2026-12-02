@@ -150,6 +150,7 @@ export const EXAMPLES = {
     HAS_ASSOCIATED_PAYMENT_CODE: false,
     IS_ACTIVE: true,
   },
+  CURRENCIES,
   CREDIT_RISK_RATINGS: [
     {
       id: 1,
