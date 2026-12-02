@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.64.0](https://github.com/UK-Export-Finance/mdm-api/compare/v1.63.0...v1.64.0) (2026-12-02)
+
+
+### Features
+
+* **APIM-31154:** ods - get interest-rates ([#1979](https://github.com/UK-Export-Finance/mdm-api/issues/1979)) ([dee6917](https://github.com/UK-Export-Finance/mdm-api/commit/dee6917d17ed09f2be4aa33f3183443ad6488c28))
+
 ## [1.63.0](https://github.com/UK-Export-Finance/mdm-api/compare/v1.62.0...v1.63.0) (2026-11-23)
 
 
