@@ -1,6 +1,6 @@
 import { Injectable, InternalServerErrorException, NotFoundException } from '@nestjs/common';
 import { PinoLogger } from 'nestjs-pino';
-import { COMPANIES, STORED_PROCEDURE } from '@ukef/constants';
+import { COMPANIES, DATE, STORED_PROCEDURE } from '@ukef/constants';
 import {
   isStoredProcedureResultEmpty,
   mapBusinessCentre,
@@ -10,6 +10,7 @@ import {
   mapIndustries,
   mapIndustry,
   mapIndustryCodes,
+  mapInterestRates,
 } from '@ukef/helpers';
 import { mapDomCompoundingIndices } from '@ukef/helpers/map-dom-compounding-indices';
 import { mapDomCurrencies } from '@ukef/helpers/map-dom-currencies';
@@ -30,6 +31,8 @@ import {
   GetFeeTypeResponseDto,
   GetIndustryOdsResponseDto,
   GetIndustryResponseDto,
+  GetInterestRateOdsResponseDto,
+  GetInterestRateResponseDto,
   GetOdsBusinessCentreOdsResponseNonWorkingDayResponse,
   GetOdsCustomerResponse,
   GetOdsDealResponse,
@@ -673,6 +676,47 @@ export class OdsService {
       this.logger.error('Error getting interest rates for %s from ODS %o', rateCode, error);
 
       throw new InternalServerErrorException(`Error getting interest rates for ${rateCode} from ODS`, { cause: error });
+    }
+  }
+
+  /**
+   * Gets all currently-active interest rates from the ODS `legacy_interest_rate` query.
+   *
+   * @returns {Promise<GetInterestRateResponseDto[]>} The interest rates
+   * @throws {InternalServerErrorException} If there is an error trying to get the interest rates
+   */
+  async getLegacyInterestRates(): Promise<GetInterestRateResponseDto[]> {
+    try {
+      this.logger.info('Getting legacy interest rates from ODS');
+
+      const storedProcedureInput = this.odsStoredProcedureService.createInput({
+        entityToQuery: ODS_ENTITIES.LEGACY_INTEREST_RATE,
+        queryParameters: {
+          interest_rate_datetime: DATE.MAXIMUM_LIMIT,
+        },
+      });
+
+      const storedProcedureResult = await this.odsStoredProcedureService.call(storedProcedureInput);
+
+      const storedProcedureJson: OdsStoredProcedureOutputBody<GetInterestRateOdsResponseDto[]> = JSON.parse(storedProcedureResult);
+
+      if (storedProcedureJson?.status !== STORED_PROCEDURE.SUCCESS) {
+        this.logger.error('Error getting legacy interest rates from ODS stored procedure, output %o', storedProcedureResult);
+
+        throw new Error('Error getting legacy interest rates from ODS stored procedure');
+      }
+
+      if (isStoredProcedureResultEmpty(storedProcedureJson) || storedProcedureJson?.results === undefined) {
+        this.logger.error('Error getting legacy interest rates from ODS stored procedure - empty/undefined, output %o', storedProcedureResult);
+
+        return [];
+      }
+
+      return mapInterestRates(storedProcedureJson.results);
+    } catch (error) {
+      this.logger.error('Error getting legacy interest rates from ODS %o', error);
+
+      throw new InternalServerErrorException('Error getting legacy interest rates from ODS', { cause: error });
     }
   }
 

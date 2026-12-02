@@ -91,6 +91,7 @@ export const ODS_ENTITIES = {
   COMPOUNDING_INTEREST_RATE: 'compounding_interest_rate',
   INTEREST_RATE: 'interest_rate',
   INTEREST_RATE_TICKER: 'interest_rate_ticker',
+  LEGACY_INTEREST_RATE: 'legacy_interest_rate',
   SIC_CODE_TO_UKEF_INDUSTRY: 'map_sic_code_to_ukef_industry',
 } as const;
 

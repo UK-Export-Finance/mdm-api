@@ -20,6 +20,8 @@ export * from './get-fee-type-ods-response.dto';
 export * from './get-fee-type-response.dto';
 export * from './get-industry-ods-response.dto';
 export * from './get-industry-response.dto';
+export * from './get-interest-rate-ods-response.dto';
+export * from './get-interest-rate-response.dto';
 export * from './get-obligation-subtype-ods-response.dto';
 export * from './get-obligation-subtype-response.dto';
 export * from './get-ods-accrual-frequency-param.dto';
