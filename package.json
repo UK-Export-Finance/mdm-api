@@ -93,7 +93,7 @@
     "@eslint/js": "9.39.4",
     "@jest/globals": "30.5.2",
     "@nestjs/cli": "12.0.15",
-    "@nestjs/schematics": "12.0.16",
+    "@nestjs/schematics": "12.0.17",
     "@nestjs/testing": "12.6.1",
     "@tsconfig/node21": "21.0.10",
     "@types/chance": "1.1.8",
