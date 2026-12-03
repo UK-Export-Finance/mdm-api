@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsDateString, IsISO4217CurrencyCode } from 'class-validator';
+import { IsDateString, IsISO4217CurrencyCode, IsOptional } from 'class-validator';
 import { EXAMPLES } from '@ukef/constants';
 
 export class GetOdsCurrencyExchangeRateQueryDto {
@@ -18,9 +18,11 @@ export class GetOdsCurrencyExchangeRateQueryDto {
   readonly target: string;
 
   @ApiProperty({
+    required: false,
     example: EXAMPLES.DATE_END,
-    description: 'The exchange rate date to retrieve. Mandatory - the ODS stored procedure does not support an undated/active lookup',
+    description: 'The exchange rate date to retrieve. Optional - if omitted, defaults to now',
   })
   @IsDateString({ strict: true })
-  readonly exchangeRateDate: string;
+  @IsOptional()
+  readonly exchangeRateDate?: string;
 }

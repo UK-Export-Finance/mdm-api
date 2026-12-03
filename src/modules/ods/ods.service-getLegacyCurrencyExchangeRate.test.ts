@@ -80,6 +80,36 @@ describe('OdsService - getLegacyCurrencyExchangeRate', () => {
     expect(odsStoredProcedureService.call).toHaveBeenCalledWith(expectedStoredProcedureInput);
   });
 
+  describe('when exchangeRateDate is NOT provided', () => {
+    const mockNow = new Date('2026-12-03T09:42:56.848Z');
+
+    beforeEach(() => {
+      jest.useFakeTimers().setSystemTime(mockNow);
+    });
+
+    afterEach(() => {
+      jest.useRealTimers();
+    });
+
+    it('should call odsStoredProcedureService.call with the current date/time', async () => {
+      // Act
+      await service.getLegacyCurrencyExchangeRate(mockSource, mockTarget);
+
+      // Assert
+      const expectedStoredProcedureInput: OdsStoredProcedureInput = odsStoredProcedureService.createInput({
+        entityToQuery: ODS_ENTITIES.LEGACY_CURRENCY_EXCHANGE_RATE,
+        queryParameters: {
+          source_currency_iso_code: mockSource,
+          target_currency_iso_code: mockTarget,
+          currency_exchange_rate_datetime: mockNow.toISOString(),
+        },
+      });
+
+      expect(odsStoredProcedureService.call).toHaveBeenCalledTimes(1);
+      expect(odsStoredProcedureService.call).toHaveBeenCalledWith(expectedStoredProcedureInput);
+    });
+  });
+
   it('should return mapped currency exchange rates', async () => {
     // Act
     const result = await service.getLegacyCurrencyExchangeRate(mockSource, mockTarget, mockExchangeRateDate);

@@ -727,13 +727,15 @@ export class OdsService {
    * Gets a currency exchange rate for a source/target currency pair on a given date, from the ODS `legacy_currency_exchange_rate` query.
    * @param {string} source The ISO 3 alpha code of the source currency
    * @param {string} target The ISO 3 alpha code of the target currency
-   * @param {string} exchangeRateDate The exchange rate date to retrieve (mandatory - ODS has no "active rate" default)
+   * @param {string} [exchangeRateDate] Optional exchange rate date to retrieve. Defaults to now.
    *
    * @returns {Promise<GetCurrencyExchangeRateResponseDto[]>} The currency exchange rates
    * @throws {InternalServerErrorException} If there is an error trying to get the currency exchange rate, or if ODS
    * reports a non-zero result count without providing the corresponding results
    */
-  async getLegacyCurrencyExchangeRate(source: string, target: string, exchangeRateDate: string): Promise<GetCurrencyExchangeRateResponseDto[]> {
+  async getLegacyCurrencyExchangeRate(source: string, target: string, optionalExchangeRateDate?: string): Promise<GetCurrencyExchangeRateResponseDto[]> {
+    const exchangeRateDate = optionalExchangeRateDate ?? new Date().toISOString();
+
     try {
       this.logger.info('Getting legacy currency exchange rate for %s-%s on %s from ODS', source, target, exchangeRateDate);
 

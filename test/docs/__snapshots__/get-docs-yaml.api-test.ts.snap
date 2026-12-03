@@ -1127,11 +1127,11 @@ paths:
             example: JPY
             type: string
         - name: exchangeRateDate
-          required: true
+          required: false
           in: query
           description: >-
-            The exchange rate date to retrieve. Mandatory - the ODS stored
-            procedure does not support an undated/active lookup
+            The exchange rate date to retrieve. Optional - if omitted, defaults
+            to now
           schema:
             example: '2026-12-31'
             type: string

@@ -50,7 +50,39 @@ describe('/ods - currency exchange rate', () => {
     expect(body).toEqual(expected);
   });
 
-  it(`should return ${HttpStatus.BAD_REQUEST} when source, target and exchangeRateDate are all missing`, async () => {
+  describe('when exchangeRateDate is NOT provided', () => {
+    it(`should default to now and return ${HttpStatus.OK} with a currency exchange rate`, async () => {
+      // Arrange
+      const url = `${baseUrl}?source=GBP&target=USD`;
+
+      // Act
+      const { status, body } = await api.get(url);
+
+      // Assert
+      expect(status).toBe(HttpStatus.OK);
+
+      const expected = expect.arrayContaining([
+        expect.objectContaining({
+          id: expect.any(String),
+          sourceCurrencyId: expect.any(String),
+          targetCurrencyId: expect.any(String),
+          currencyPair: expect.any(String),
+          bidPrice: expect.any(Number),
+          askPrice: expect.any(Number),
+          lastPrice: expect.any(Number),
+          midPrice: expect.any(Number),
+          createdAt: expect.any(String),
+          lastUpdated: expect.any(String),
+          effectiveFrom: expect.any(String),
+          effectiveTo: expect.any(String),
+        }),
+      ]);
+
+      expect(body).toEqual(expected);
+    });
+  });
+
+  it(`should return ${HttpStatus.BAD_REQUEST} when source and target are both missing`, async () => {
     // Act
     const { status, body } = await api.get(baseUrl);
 
@@ -58,11 +90,7 @@ describe('/ods - currency exchange rate', () => {
     expect(status).toBe(HttpStatus.BAD_REQUEST);
     expect(body).toEqual({
       statusCode: HttpStatus.BAD_REQUEST,
-      message: [
-        'source must be a valid ISO4217 currency code',
-        'target must be a valid ISO4217 currency code',
-        'exchangeRateDate must be a valid ISO 8601 date string',
-      ],
+      message: ['source must be a valid ISO4217 currency code', 'target must be a valid ISO4217 currency code'],
       error: 'Bad Request',
     });
   });
@@ -95,22 +123,6 @@ describe('/ods - currency exchange rate', () => {
     expect(body).toEqual({
       statusCode: HttpStatus.BAD_REQUEST,
       message: ['target must be a valid ISO4217 currency code'],
-      error: 'Bad Request',
-    });
-  });
-
-  it(`should return ${HttpStatus.BAD_REQUEST} when exchangeRateDate is missing`, async () => {
-    // Arrange
-    const url = `${baseUrl}?source=GBP&target=USD`;
-
-    // Act
-    const { status, body } = await api.get(url);
-
-    // Assert
-    expect(status).toBe(HttpStatus.BAD_REQUEST);
-    expect(body).toEqual({
-      statusCode: HttpStatus.BAD_REQUEST,
-      message: ['exchangeRateDate must be a valid ISO 8601 date string'],
       error: 'Bad Request',
     });
   });
