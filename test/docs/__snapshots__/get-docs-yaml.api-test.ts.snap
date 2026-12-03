@@ -1115,7 +1115,7 @@ paths:
             Source currency for exchange rate - Use ISO 3 alpha currency code
             standard
           schema:
-            example: GBP
+            example: USD
             type: string
         - name: target
           required: true
@@ -1124,7 +1124,7 @@ paths:
             Target currency for exchange rate - Use ISO 3 alpha currency code
             standard
           schema:
-            example: USD
+            example: JPY
             type: string
         - name: exchangeRateDate
           required: true
