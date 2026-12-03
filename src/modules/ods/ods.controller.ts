@@ -1,4 +1,4 @@
-import { Controller, Get, Param } from '@nestjs/common';
+import { Controller, Get, Param, Query } from '@nestjs/common';
 import { ApiBadRequestResponse, ApiInternalServerErrorResponse, ApiNotFoundResponse, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { AppConfig } from '@ukef/config/app.config';
 import { ODS_SCHEDULE_CLASSIFICATION_TYPE_CODES } from '@ukef/constants';
@@ -11,6 +11,7 @@ import {
   GetAdditionalRateResponseDto,
   GetBaseRateResponseDto,
   GetCounterpartyRoleResponseDto,
+  GetCurrencyExchangeRateResponseDto,
   GetFacilityCategoryResponseDto,
   GetFeeTypeResponseDto,
   GetIndustryResponseDto,
@@ -20,6 +21,7 @@ import {
   GetOdsAccrualScheduleParamDto,
   GetOdsAdditionalRateParamDto,
   GetOdsBaseRateParamDto,
+  GetOdsCurrencyExchangeRateQueryDto,
   GetOdsCustomerParamDto,
   GetOdsCustomerResponse,
   GetOdsDealParamDto,
@@ -238,6 +240,25 @@ export class OdsController {
   })
   findCounterpartyRole(@Param() param: FindCounterpartyRoleParamDto): Promise<GetCounterpartyRoleResponseDto> {
     return this.odsCounterpartyRoleService.findOne(param.roleType);
+  }
+
+  @Get('currencies/exchange')
+  @ApiOperation({
+    summary: 'Get a currency exchange rate for a source/target currency pair on a given date from ODS',
+  })
+  @ApiOkResponse({
+    description: 'ODS currency exchange rate',
+    isArray: true,
+    type: GetCurrencyExchangeRateResponseDto,
+  })
+  @ApiBadRequestResponse({
+    description: 'Bad request',
+  })
+  @ApiInternalServerErrorResponse({
+    description: 'Internal server error',
+  })
+  getLegacyCurrencyExchangeRate(@Query() query: GetOdsCurrencyExchangeRateQueryDto): Promise<GetCurrencyExchangeRateResponseDto[]> {
+    return this.odsService.getLegacyCurrencyExchangeRate(query.source, query.target, query.exchangeRateDate);
   }
 
   @Get('customers/:urn')
