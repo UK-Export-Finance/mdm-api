@@ -133,7 +133,6 @@ jobs:
             "DATABASE_HOST=${{ secrets.DATABASE_HOST }}" \
             "DATABASE_MDM_NAME=${{ secrets.DATABASE_MDM_NAME }}" \
             "DATABASE_NUMBER_GENERATOR_NAME=${{ secrets.DATABASE_NUMBER_GENERATOR_NAME }}" \
-            "DATABASE_CEDAR_NAME=${{ secrets.DATABASE_CEDAR_NAME }}" \
             "DATABASE_CIS_NAME=${{ secrets.DATABASE_CIS_NAME }}" \
             "DATABASE_ODS_HOST=${{ secrets.DATABASE_ODS_HOST }}" \
             "DATABASE_ODS_PORT=${{ secrets.DATABASE_ODS_PORT }}" \

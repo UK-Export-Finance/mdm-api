@@ -2,14 +2,14 @@ import { Injectable, InternalServerErrorException, NotFoundException } from '@ne
 import { InjectRepository } from '@nestjs/typeorm';
 import { PinoLogger } from 'nestjs-pino';
 import { Equal, LessThanOrEqual, MoreThan, Repository } from 'typeorm';
-import { DATABASE_NAME, DATE } from '@ukef/constants';
+import { DATE } from '@ukef/constants';
 
 import { YieldRateEntity } from './entities/yield-rate.entity';
 
 @Injectable()
 export class YieldRatesService {
   constructor(
-    @InjectRepository(YieldRateEntity, DATABASE_NAME.CEDAR)
+    @InjectRepository(YieldRateEntity)
     private readonly yieldRateRepository: Repository<YieldRateEntity>,
     private readonly logger: PinoLogger,
   ) {}
