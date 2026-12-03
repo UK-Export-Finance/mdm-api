@@ -1,6 +1,8 @@
+import { jest } from '@jest/globals';
 import { HttpStatus } from '@nestjs/common';
 import { AppConfig } from '@ukef/config/app.config';
-import { EXAMPLES } from '@ukef/constants';
+import { EXAMPLES, STORED_PROCEDURE } from '@ukef/constants';
+import { OdsStoredProcedureService } from '@ukef/modules/ods/ods-stored-procedure.service';
 import { Api } from '@ukef-test/support/api';
 
 const {
@@ -55,6 +57,37 @@ describe('/ods - currency exchange rate', () => {
       // Arrange
       // XTS is a valid ISO 4217 code reserved for testing purposes - it has no exchange rate data in ODS.
       const url = `${baseUrl}?source=GBP&target=XTS&exchangeRateDate=${EXAMPLES.DATE_END}`;
+
+      // Act
+      const { status, body } = await api.get(url);
+
+      // Assert
+      expect(status).toBe(HttpStatus.OK);
+      expect(body).toEqual([]);
+    });
+  });
+
+  describe('when ODS reports a zero result count (stubbed)', () => {
+    /**
+     * ODS is called directly over the mssql/TDS protocol (not HTTP), so `nock` cannot intercept it.
+     * Instead, the ODS stored procedure call is stubbed directly so this can be tested deterministically
+     * for any valid currency pair, rather than relying on a currency pair that happens to have no live data.
+     */
+    afterEach(() => {
+      jest.restoreAllMocks();
+    });
+
+    it(`should return ${HttpStatus.OK} with an empty array when the stored procedure reports a zero result count`, async () => {
+      // Arrange
+      jest.spyOn(OdsStoredProcedureService.prototype, 'call').mockResolvedValue(
+        JSON.stringify({
+          message: STORED_PROCEDURE.SUCCESS,
+          status: STORED_PROCEDURE.SUCCESS,
+          total_result_count: 0,
+        }),
+      );
+
+      const url = `${baseUrl}?source=GBP&target=USD&exchangeRateDate=${EXAMPLES.DATE_END}`;
 
       // Act
       const { status, body } = await api.get(url);
