@@ -3374,7 +3374,7 @@ components:
           example: '00:00:00'
         yieldIndex:
           type: string
-          description: The Bloomberg ticker code for the yield rate
+          description: The ticker code for the yield rate
           example: EESWE3 Curncy
         createdAt:
           type: string

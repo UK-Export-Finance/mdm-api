@@ -58,7 +58,7 @@ export class GetYieldRateOdsResponseDto {
   readonly SOURCE_UPDATE_TIMESTAMP: string;
 
   @ApiProperty({
-    description: 'The Bloomberg ticker code for the yield rate',
+    description: 'The ticker code for the yield rate',
     example: EXAMPLES.ODS.LEGACY_YIELD_RATE.YIELD_INDEX,
   })
   readonly YIELD_INDEX: string;

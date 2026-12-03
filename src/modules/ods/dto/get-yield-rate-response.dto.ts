@@ -56,7 +56,7 @@ export class GetYieldRateResponseDto {
   readonly sourceUpdateTimestamp: string;
 
   @ApiProperty({
-    description: 'The Bloomberg ticker code for the yield rate',
+    description: 'The ticker code for the yield rate',
     example: EXAMPLES.LEGACY_YIELD_RATE.YIELD_INDEX,
   })
   readonly yieldIndex: string;
