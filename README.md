@@ -25,7 +25,6 @@ This API provides integrations and endpoints for data ranging from countries and
 
 This API provides integrations with the following systems and data sources:
 
-- **CEDAR** - Central Data Resource - Will be deprecated
 - **CIS** - Country Information System
 - **Companies House** - UK company registration and information
 - **Database (data team)** - Data team warehouse

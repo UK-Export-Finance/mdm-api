@@ -9,7 +9,6 @@ import { EmailsModule } from '@ukef/modules/emails/emails.module';
 import { ExposurePeriodModule } from '@ukef/modules/exposure-period/exposure-period.module';
 import { GeospatialModule } from '@ukef/modules/geospatial/geospatial.module';
 import { HealthcheckModule } from '@ukef/modules/healthcheck/healthcheck.module';
-import { InterestRatesModule } from '@ukef/modules/interest-rates/interest-rates.module';
 import { MarketsModule } from '@ukef/modules/markets/markets.module';
 import { NumbersModule } from '@ukef/modules/numbers/numbers.module';
 import { OdsModule } from '@ukef/modules/ods/ods.module';
@@ -29,7 +28,6 @@ import { YieldRatesModule } from '@ukef/modules/yield-rates/yield-rates.module';
     ExposurePeriodModule,
     GeospatialModule,
     HealthcheckModule,
-    InterestRatesModule,
     MarketsModule,
     NumbersModule,
     OdsModule,
@@ -48,7 +46,6 @@ import { YieldRatesModule } from '@ukef/modules/yield-rates/yield-rates.module';
     ExposurePeriodModule,
     GeospatialModule,
     HealthcheckModule,
-    InterestRatesModule,
     MarketsModule,
     NumbersModule,
     OdsModule,

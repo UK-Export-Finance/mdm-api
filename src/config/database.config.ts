@@ -16,7 +16,6 @@ export const DatabaseConfig = registerAs('database', (): Record<string, any> => 
     port: +process.env.DATABASE_PORT,
     username: process.env.DATABASE_USERNAME,
     password: process.env.DATABASE_PASSWORD,
-    name: process.env.DATABASE_CEDAR_NAME,
   },
   mssql_number_generator: {
     host: process.env.DATABASE_HOST,
