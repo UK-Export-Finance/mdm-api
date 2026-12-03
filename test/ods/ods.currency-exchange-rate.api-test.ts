@@ -50,6 +50,21 @@ describe('/ods - currency exchange rate', () => {
     expect(body).toEqual(expected);
   });
 
+  describe('when no exchange rate is found for the source/target currency pair', () => {
+    it(`should return ${HttpStatus.OK} with an empty array`, async () => {
+      // Arrange
+      // XTS is a valid ISO 4217 code reserved for testing purposes - it has no exchange rate data in ODS.
+      const url = `${baseUrl}?source=GBP&target=XTS&exchangeRateDate=${EXAMPLES.DATE_END}`;
+
+      // Act
+      const { status, body } = await api.get(url);
+
+      // Assert
+      expect(status).toBe(HttpStatus.OK);
+      expect(body).toEqual([]);
+    });
+  });
+
   describe('when exchangeRateDate is NOT provided', () => {
     it(`should default to now and return ${HttpStatus.OK} with a currency exchange rate`, async () => {
       // Arrange
