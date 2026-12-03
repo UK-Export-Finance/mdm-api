@@ -5,6 +5,7 @@ import {
   isStoredProcedureResultEmpty,
   mapBusinessCentre,
   mapBusinessCentres,
+  mapCurrencyExchangeRates,
   mapFeeType,
   mapFeeTypes,
   mapIndustries,
@@ -29,6 +30,8 @@ import { GetDomInterestRateTickersResponseDto } from '@ukef/modules/dom/dto/get-
 import {
   GetFeeTypeOdsResponseDto,
   GetFeeTypeResponseDto,
+  GetCurrencyExchangeRateOdsResponseDto,
+  GetCurrencyExchangeRateResponseDto,
   GetIndustryOdsResponseDto,
   GetIndustryResponseDto,
   GetInterestRateOdsResponseDto,
@@ -717,6 +720,75 @@ export class OdsService {
       this.logger.error('Error getting legacy interest rates from ODS %o', error);
 
       throw new InternalServerErrorException('Error getting legacy interest rates from ODS', { cause: error });
+    }
+  }
+
+  /**
+   * Gets a currency exchange rate for a source/target currency pair on a given date, from the ODS `legacy_currency_exchange_rate` query.
+   * @param {string} source The ISO 3 alpha code of the source currency
+   * @param {string} target The ISO 3 alpha code of the target currency
+   * @param {string} [exchangeRateDate] Optional exchange rate date to retrieve. Defaults to now.
+   *
+   * @returns {Promise<GetCurrencyExchangeRateResponseDto[]>} The currency exchange rates
+   * @throws {InternalServerErrorException} If there is an error trying to get the currency exchange rate, or if ODS
+   * reports a non-zero result count without providing the corresponding results
+   */
+  async getLegacyCurrencyExchangeRate(source: string, target: string, optionalExchangeRateDate?: string): Promise<GetCurrencyExchangeRateResponseDto[]> {
+    const exchangeRateDate = optionalExchangeRateDate ?? new Date().toISOString();
+
+    try {
+      this.logger.info('Getting legacy currency exchange rate for %s-%s on %s from ODS', source, target, exchangeRateDate);
+
+      const storedProcedureInput = this.odsStoredProcedureService.createInput({
+        entityToQuery: ODS_ENTITIES.LEGACY_CURRENCY_EXCHANGE_RATE,
+        queryParameters: {
+          source_currency_iso_code: source,
+          target_currency_iso_code: target,
+          currency_exchange_rate_datetime: exchangeRateDate,
+        },
+      });
+
+      const storedProcedureResult = await this.odsStoredProcedureService.call(storedProcedureInput);
+
+      const storedProcedureJson: OdsStoredProcedureOutputBody<GetCurrencyExchangeRateOdsResponseDto[]> = JSON.parse(storedProcedureResult);
+
+      if (storedProcedureJson?.status !== STORED_PROCEDURE.SUCCESS) {
+        this.logger.error(
+          'Error getting legacy currency exchange rate for %s-%s on %s from ODS stored procedure, output %o',
+          source,
+          target,
+          exchangeRateDate,
+          storedProcedureResult,
+        );
+
+        throw new Error(`Error getting legacy currency exchange rate for ${source}-${target} on ${exchangeRateDate} from ODS stored procedure`);
+      }
+
+      if (storedProcedureJson?.total_result_count === 0) {
+        return [];
+      }
+
+      if (storedProcedureJson?.results === undefined) {
+        this.logger.error(
+          'Error getting legacy currency exchange rate for %s-%s on %s from ODS stored procedure - a positive result count was reported with no results, output %o',
+          source,
+          target,
+          exchangeRateDate,
+          storedProcedureResult,
+        );
+
+        throw new Error(
+          `Error getting legacy currency exchange rate for ${source}-${target} on ${exchangeRateDate} from ODS stored procedure - missing results`,
+        );
+      }
+
+      return mapCurrencyExchangeRates(storedProcedureJson.results);
+    } catch (error) {
+      this.logger.error('Error getting legacy currency exchange rate for %s-%s on %s from ODS %o', source, target, exchangeRateDate, error);
+
+      throw new InternalServerErrorException(`Error getting legacy currency exchange rate for ${source}-${target} on ${exchangeRateDate} from ODS`, {
+        cause: error,
+      });
     }
   }
 

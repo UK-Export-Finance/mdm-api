@@ -95,6 +95,22 @@ const mockInterestRate = {
 };
 const mockInterestRates = [mockInterestRate, mockInterestRate];
 
+const mockCurrencyExchangeRate = {
+  id: EXAMPLES.LEGACY_CURRENCY_EXCHANGE_RATE.ID,
+  sourceCurrencyId: EXAMPLES.LEGACY_CURRENCY_EXCHANGE_RATE.SOURCE_CURRENCY_ID,
+  targetCurrencyId: EXAMPLES.LEGACY_CURRENCY_EXCHANGE_RATE.TARGET_CURRENCY_ID,
+  currencyPair: EXAMPLES.LEGACY_CURRENCY_EXCHANGE_RATE.CURRENCY_PAIR,
+  bidPrice: EXAMPLES.LEGACY_CURRENCY_EXCHANGE_RATE.BID_PRICE,
+  askPrice: EXAMPLES.LEGACY_CURRENCY_EXCHANGE_RATE.ASK_PRICE,
+  lastPrice: EXAMPLES.LEGACY_CURRENCY_EXCHANGE_RATE.LAST_PRICE,
+  midPrice: EXAMPLES.LEGACY_CURRENCY_EXCHANGE_RATE.MID_PRICE,
+  createdAt: EXAMPLES.LEGACY_CURRENCY_EXCHANGE_RATE.CREATED,
+  lastUpdated: EXAMPLES.LEGACY_CURRENCY_EXCHANGE_RATE.UPDATED,
+  effectiveFrom: EXAMPLES.LEGACY_CURRENCY_EXCHANGE_RATE.EFFECTIVE_FROM,
+  effectiveTo: EXAMPLES.LEGACY_CURRENCY_EXCHANGE_RATE.EFFECTIVE_TO,
+};
+const mockCurrencyExchangeRates = [mockCurrencyExchangeRate, mockCurrencyExchangeRate];
+
 const mockObligationSubtype = {
   code: EXAMPLES.OBLIGATION_SUBTYPE.CODE,
   description: EXAMPLES.OBLIGATION_SUBTYPE.DESCRIPTION,
@@ -127,6 +143,7 @@ describe('OdsController', () => {
   let odsServiceGetFeeTypes: jest.MockedFunction<OdsService['getFeeTypes']>;
   let odsServiceFindFeeType: jest.MockedFunction<OdsService['findFeeType']>;
   let odsServiceGetLegacyInterestRates: jest.MockedFunction<OdsService['getLegacyInterestRates']>;
+  let odsServiceGetLegacyCurrencyExchangeRate: jest.MockedFunction<OdsService['getLegacyCurrencyExchangeRate']>;
   let odsAccrualsServiceGetAccrualFrequencies: jest.MockedFunction<OdsAccrualsService['getAccrualFrequencies']>;
   let odsAccrualServiceFindAccrualFrequency: jest.MockedFunction<OdsAccrualsService['findAccrualFrequency']>;
   let odsAccrualsServiceGetScheduleClassifications: jest.MockedFunction<OdsAccrualsService['getScheduleClassifications']>;
@@ -169,6 +186,9 @@ describe('OdsController', () => {
 
     odsServiceGetLegacyInterestRates = jest.fn<OdsService['getLegacyInterestRates']>().mockResolvedValueOnce(mockInterestRates);
     odsService.getLegacyInterestRates = odsServiceGetLegacyInterestRates;
+
+    odsServiceGetLegacyCurrencyExchangeRate = jest.fn<OdsService['getLegacyCurrencyExchangeRate']>().mockResolvedValueOnce(mockCurrencyExchangeRates);
+    odsService.getLegacyCurrencyExchangeRate = odsServiceGetLegacyCurrencyExchangeRate;
 
     findUkefIndustry = jest.fn<OdsService['findUkefIndustry']>().mockResolvedValueOnce(mockMappedIndustry);
     odsService.findUkefIndustry = findUkefIndustry;
@@ -529,6 +549,54 @@ describe('OdsController', () => {
 
         // Act & Assert
         const promise = controller.findCounterpartyRole({ roleType: mockRoleType });
+
+        await expect(promise).rejects.toThrow(mockError);
+      });
+    });
+  });
+
+  describe('getLegacyCurrencyExchangeRate', () => {
+    const mockQuery = {
+      source: EXAMPLES.LEGACY_CURRENCY_EXCHANGE_RATE.SOURCE_CURRENCY_ID,
+      target: EXAMPLES.LEGACY_CURRENCY_EXCHANGE_RATE.TARGET_CURRENCY_ID,
+      exchangeRateDate: EXAMPLES.DATE_END,
+    };
+
+    it('should call odsService.getLegacyCurrencyExchangeRate', async () => {
+      // Act
+      await controller.getLegacyCurrencyExchangeRate(mockQuery);
+
+      // Assert
+      expect(odsServiceGetLegacyCurrencyExchangeRate).toHaveBeenCalledTimes(1);
+      expect(odsServiceGetLegacyCurrencyExchangeRate).toHaveBeenCalledWith(mockQuery.source, mockQuery.target, mockQuery.exchangeRateDate);
+    });
+
+    it('should return currency exchange rates', async () => {
+      // Act
+      const result = await controller.getLegacyCurrencyExchangeRate(mockQuery);
+
+      // Assert
+      expect(result).toStrictEqual(mockCurrencyExchangeRates);
+    });
+
+    describe('when odsService.getLegacyCurrencyExchangeRate throws an error', () => {
+      it('should throw an error', async () => {
+        // Arrange
+        const localOdsService = new OdsService(null, mockLogger);
+
+        localOdsService.getLegacyCurrencyExchangeRate = jest.fn<OdsService['getLegacyCurrencyExchangeRate']>().mockRejectedValueOnce(mockError);
+
+        controller = new OdsController(
+          localOdsService,
+          odsAccrualsService,
+          odsAccrualScheduleService,
+          odsCounterpartyRoleService,
+          odsFacilityCategoryService,
+          odsObligationSubtypeService,
+        );
+
+        // Act & Assert
+        const promise = controller.getLegacyCurrencyExchangeRate(mockQuery);
 
         await expect(promise).rejects.toThrow(mockError);
       });

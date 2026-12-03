@@ -9,6 +9,8 @@ export * from './map-business-centre-non-working-days';
 export * from './map-business-centres';
 export * from './map-counterparty-role';
 export * from './map-counterparty-roles';
+export * from './map-currency-exchange-rate';
+export * from './map-currency-exchange-rates';
 export * from './map-dom-compounding-indices';
 export * from './map-dom-currencies';
 export * from './map-dom-interest-rates';
