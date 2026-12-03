@@ -77,7 +77,7 @@ describe('/ods - currency exchange rate', () => {
       jest.restoreAllMocks();
     });
 
-    it(`should return ${HttpStatus.OK} with an empty array when the stored procedure reports a zero result count`, async () => {
+    it(`should return ${HttpStatus.OK} with an empty array`, async () => {
       // Arrange
       jest.spyOn(OdsStoredProcedureService.prototype, 'call').mockResolvedValue(
         JSON.stringify({
