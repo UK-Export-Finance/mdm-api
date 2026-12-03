@@ -44,5 +44,7 @@ export * from './get-ods-ukef-industry-code-param.dto';
 export * from './get-product-config-ods-response.dto';
 export * from './get-sic-code-to-ukef-industry-ods-response.dto';
 export * from './get-sic-code-to-ukef-industry-response.dto';
+export * from './get-yield-rate-ods-response.dto';
+export * from './get-yield-rate-response.dto';
 export * from './obligation-subtype-with-product-type.dto';
 export * from './ods-payloads.dto';

@@ -31,6 +31,7 @@ import {
   GetOdsObligationSubtypeParamDto,
   GetOdsUkefIndustryCodeParamDto,
   GetSicCodeToUkefIndustryResponseDto,
+  GetYieldRateResponseDto,
   ObligationSubtypeWithProductTypeDto,
 } from './dto';
 import { OdsService } from './ods.service';
@@ -391,6 +392,22 @@ export class OdsController {
   })
   getLegacyInterestRates(): Promise<GetInterestRateResponseDto[]> {
     return this.odsService.getLegacyInterestRates();
+  }
+
+  @Get('yield-rates')
+  @ApiOperation({
+    summary: 'Get all currently-active yield rates from ODS',
+  })
+  @ApiOkResponse({
+    description: 'ODS yield rates',
+    isArray: true,
+    type: GetYieldRateResponseDto,
+  })
+  @ApiInternalServerErrorResponse({
+    description: 'Internal server error',
+  })
+  getLegacyYieldRates(): Promise<GetYieldRateResponseDto[]> {
+    return this.odsService.getLegacyYieldRates();
   }
 
   @Get('obligation-subtypes')
