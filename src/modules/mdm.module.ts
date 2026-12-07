@@ -14,7 +14,6 @@ import { NumbersModule } from '@ukef/modules/numbers/numbers.module';
 import { OdsModule } from '@ukef/modules/ods/ods.module';
 import { PremiumSchedulesModule } from '@ukef/modules/premium-schedules/premium-schedules.module';
 import { SectorIndustriesModule } from '@ukef/modules/sector-industries/sector-industries.module';
-import { YieldRatesModule } from '@ukef/modules/yield-rates/yield-rates.module';
 
 @Module({
   imports: [
@@ -33,7 +32,6 @@ import { YieldRatesModule } from '@ukef/modules/yield-rates/yield-rates.module';
     OdsModule,
     PremiumSchedulesModule,
     SectorIndustriesModule,
-    YieldRatesModule,
   ],
   exports: [
     AuthModule,
@@ -51,7 +49,6 @@ import { YieldRatesModule } from '@ukef/modules/yield-rates/yield-rates.module';
     OdsModule,
     PremiumSchedulesModule,
     SectorIndustriesModule,
-    YieldRatesModule,
   ],
 })
 export class MdmModule {}
