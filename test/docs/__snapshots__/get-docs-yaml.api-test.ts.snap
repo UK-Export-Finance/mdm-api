@@ -1317,6 +1317,24 @@ paths:
       summary: Get all currently-active interest rates from ODS
       tags:
         - ods
+  /api/v2/ods/yield-rates:
+    get:
+      operationId: OdsController_getLegacyYieldRates_v2
+      parameters: []
+      responses:
+        '200':
+          description: ODS yield rates
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/GetYieldRateResponseDto'
+        '500':
+          description: Internal server error
+      summary: Get all currently-active yield rates from ODS
+      tags:
+        - ods
   /api/v2/ods/obligation-subtypes:
     get:
       operationId: OdsController_getObligationSubtypes_v2
@@ -3316,6 +3334,78 @@ components:
         - effectiveTo
         - createdAt
         - lastUpdated
+    GetYieldRateResponseDto:
+      type: object
+      properties:
+        id:
+          type: string
+          description: The ODS business key for the yield rate
+          example: EESWE3 Curncy#20261127
+        shortName:
+          type: string
+          description: A short name describing the yield rate
+          example: EUR SWAP (ESTR) 3Y
+        bidPrice:
+          type: number
+          description: The bid price of the yield rate
+          example: 3.4594
+        askPrice:
+          type: number
+          description: The ask price of the yield rate
+          example: 3.4706
+        lastPrice:
+          type: number
+          description: The last price of the yield rate
+          example: 3.465
+        futureMonthYear:
+          type: string
+          description: >-
+            The future month/year of the yield rate - not currently populated by
+            ODS
+          example: null
+          nullable: true
+        sourceErrorCode:
+          type: number
+          description: The source error code of the yield rate
+          example: 0
+        sourceUpdateTimestamp:
+          type: string
+          description: The source update timestamp of the yield rate
+          example: '00:00:00'
+        yieldIndex:
+          type: string
+          description: The ticker code for the yield rate
+          example: EESWE3 Curncy
+        createdAt:
+          type: string
+          description: The date and time the yield rate was created
+          example: '2026-11-28T17:33:28'
+        lastUpdated:
+          type: string
+          description: The date and time the yield rate was last updated
+          example: '2026-11-28T17:33:49.493'
+        effectiveTo:
+          type: string
+          description: The date and time the yield rate is effective until
+          example: '9999-12-31T00:00:00'
+        effectiveFrom:
+          type: string
+          description: The date and time the yield rate is effective from
+          example: '2026-11-27T00:00:00'
+      required:
+        - id
+        - shortName
+        - bidPrice
+        - askPrice
+        - lastPrice
+        - futureMonthYear
+        - sourceErrorCode
+        - sourceUpdateTimestamp
+        - yieldIndex
+        - createdAt
+        - lastUpdated
+        - effectiveTo
+        - effectiveFrom
     GetObligationSubtypeResponseDto:
       type: object
       properties:

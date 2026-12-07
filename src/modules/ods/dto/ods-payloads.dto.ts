@@ -49,6 +49,7 @@ export type OdsStoredProcedureQueryParams = {
   source_currency_iso_code?: string;
   target_currency_iso_code?: string;
   currency_exchange_rate_datetime?: string;
+  yield_rate_datetime?: string;
 };
 
 /**
@@ -96,6 +97,7 @@ export const ODS_ENTITIES = {
   INTEREST_RATE_TICKER: 'interest_rate_ticker',
   LEGACY_CURRENCY_EXCHANGE_RATE: 'legacy_currency_exchange_rate',
   LEGACY_INTEREST_RATE: 'legacy_interest_rate',
+  LEGACY_YIELD_RATE: 'legacy_yield_rate',
   SIC_CODE_TO_UKEF_INDUSTRY: 'map_sic_code_to_ukef_industry',
 } as const;
 

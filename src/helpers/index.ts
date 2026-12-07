@@ -21,6 +21,8 @@ export * from './map-industry';
 export * from './map-industry-codes';
 export * from './map-interest-rate';
 export * from './map-interest-rates';
+export * from './map-yield-rate';
+export * from './map-yield-rates';
 export * from './map-obligation-subtypes-with-product-code';
 export * from './map-ods-classification';
 export * from './map-ods-classifications';
