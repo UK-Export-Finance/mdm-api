@@ -12,6 +12,7 @@ import {
   mapIndustry,
   mapIndustryCodes,
   mapInterestRates,
+  mapYieldRates,
 } from '@ukef/helpers';
 import { mapDomCompoundingIndices } from '@ukef/helpers/map-dom-compounding-indices';
 import { mapDomCurrencies } from '@ukef/helpers/map-dom-currencies';
@@ -41,6 +42,8 @@ import {
   GetOdsDealResponse,
   GetSicCodeToUkefIndustryOdsResponseDto,
   GetSicCodeToUkefIndustryResponseDto,
+  GetYieldRateOdsResponseDto,
+  GetYieldRateResponseDto,
   ODS_ENTITIES,
   ODS_QUERY_PARAM_VALUES,
   OdsBusinessCentreOdsResponse,
@@ -789,6 +792,55 @@ export class OdsService {
       throw new InternalServerErrorException(`Error getting legacy currency exchange rate for ${source}-${target} on ${exchangeRateDate} from ODS`, {
         cause: error,
       });
+    }
+  }
+
+  /**
+   * Gets all currently-active yield rates from the ODS `legacy_yield_rate` query.
+   *
+   * @returns {Promise<GetYieldRateResponseDto[]>} The yield rates
+   * @throws {InternalServerErrorException} If there is an error trying to get the yield rates, or if ODS
+   * reports a non-zero result count without providing the corresponding results
+   */
+  async getLegacyYieldRates(): Promise<GetYieldRateResponseDto[]> {
+    try {
+      this.logger.info('Getting legacy yield rates from ODS');
+
+      const storedProcedureInput = this.odsStoredProcedureService.createInput({
+        entityToQuery: ODS_ENTITIES.LEGACY_YIELD_RATE,
+        queryParameters: {
+          yield_rate_datetime: DATE.MAXIMUM_LIMIT,
+        },
+      });
+
+      const storedProcedureResult = await this.odsStoredProcedureService.call(storedProcedureInput);
+
+      const storedProcedureJson: OdsStoredProcedureOutputBody<GetYieldRateOdsResponseDto[]> = JSON.parse(storedProcedureResult);
+
+      if (storedProcedureJson?.status !== STORED_PROCEDURE.SUCCESS) {
+        this.logger.error('Error getting legacy yield rates from ODS stored procedure, output %o', storedProcedureResult);
+
+        throw new Error('Error getting legacy yield rates from ODS stored procedure');
+      }
+
+      if (storedProcedureJson?.total_result_count === 0) {
+        return [];
+      }
+
+      if (storedProcedureJson?.results === undefined) {
+        this.logger.error(
+          'Error getting legacy yield rates from ODS stored procedure - a positive result count was reported with no results, output %o',
+          storedProcedureResult,
+        );
+
+        throw new Error('Error getting legacy yield rates from ODS stored procedure - missing results');
+      }
+
+      return mapYieldRates(storedProcedureJson.results);
+    } catch (error) {
+      this.logger.error('Error getting legacy yield rates from ODS %o', error);
+
+      throw new InternalServerErrorException('Error getting legacy yield rates from ODS', { cause: error });
     }
   }
 
