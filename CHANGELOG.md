@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.65.0](https://github.com/UK-Export-Finance/mdm-api/compare/v1.64.0...v1.65.0) (2026-12-03)
+
+
+### Features
+
+* **APIM-31153:** ods - get exchange rate ([#1983](https://github.com/UK-Export-Finance/mdm-api/issues/1983)) ([8a01629](https://github.com/UK-Export-Finance/mdm-api/commit/8a01629050afea1e34610e9f9d253683a0dd2942))
+
 ## [1.64.0](https://github.com/UK-Export-Finance/mdm-api/compare/v1.63.0...v1.64.0) (2026-12-02)
 
 

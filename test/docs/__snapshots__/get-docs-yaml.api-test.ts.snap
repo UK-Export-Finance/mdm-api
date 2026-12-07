@@ -1104,6 +1104,55 @@ paths:
       summary: Get a counterparty role from ODS
       tags:
         - ods
+  /api/v2/ods/currencies/exchange:
+    get:
+      operationId: OdsController_getLegacyCurrencyExchangeRate_v2
+      parameters:
+        - name: source
+          required: true
+          in: query
+          description: >-
+            Source currency for exchange rate - Use ISO 3 alpha currency code
+            standard
+          schema:
+            example: USD
+            type: string
+        - name: target
+          required: true
+          in: query
+          description: >-
+            Target currency for exchange rate - Use ISO 3 alpha currency code
+            standard
+          schema:
+            example: JPY
+            type: string
+        - name: exchangeRateDate
+          required: false
+          in: query
+          description: >-
+            The exchange rate date to retrieve. Optional - if omitted, defaults
+            to now
+          schema:
+            example: '2026-12-31'
+            type: string
+      responses:
+        '200':
+          description: ODS currency exchange rate
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/GetCurrencyExchangeRateResponseDto'
+        '400':
+          description: Bad request
+        '500':
+          description: Internal server error
+      summary: >-
+        Get a currency exchange rate for a source/target currency pair on a
+        given date from ODS
+      tags:
+        - ods
   /api/v2/ods/customers/{urn}:
     get:
       operationId: OdsController_findCustomer_v2
@@ -3007,6 +3056,70 @@ components:
         - hasSharePercentage
         - hasAssociatedPaymentCode
         - isActive
+    GetCurrencyExchangeRateResponseDto:
+      type: object
+      properties:
+        id:
+          type: string
+          description: The ODS business key for the currency exchange rate
+          example: FXUSDGBP#20261127
+        sourceCurrencyId:
+          type: string
+          description: The ODS business key for the source currency
+          example: CCY_USD
+        targetCurrencyId:
+          type: string
+          description: The ODS business key for the target currency
+          example: CCY_GBP
+        currencyPair:
+          type: string
+          description: The source/target currency pair
+          example: USD-GBP X-RATE
+        bidPrice:
+          type: number
+          description: The bid price
+          example: 0.7843
+        askPrice:
+          type: number
+          description: The ask price
+          example: 0.7845
+        lastPrice:
+          type: number
+          description: The last price
+          example: 0.7844
+        midPrice:
+          type: number
+          description: The mid price
+          example: 0.7844
+        createdAt:
+          type: string
+          description: The date and time the exchange rate was created
+          example: '2026-11-28T17:33:28'
+        lastUpdated:
+          type: string
+          description: The date and time the exchange rate was last updated
+          example: '2026-11-28T17:33:49.493'
+        effectiveFrom:
+          type: string
+          description: The date and time the exchange rate is effective from
+          example: '2026-11-27T00:00:00'
+        effectiveTo:
+          type: string
+          description: The date and time the exchange rate is effective until
+          example: '9999-12-31T00:00:00'
+      required:
+        - id
+        - sourceCurrencyId
+        - targetCurrencyId
+        - currencyPair
+        - bidPrice
+        - askPrice
+        - lastPrice
+        - midPrice
+        - createdAt
+        - lastUpdated
+        - effectiveFrom
+        - effectiveTo
     GetOdsCustomerResponse:
       type: object
       properties:
