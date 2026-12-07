@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.66.0](https://github.com/UK-Export-Finance/mdm-api/compare/v1.65.0...v1.66.0) (2026-12-07)
+
+
+### Features
+
+* **APIM-31306:** ods - get yield rates ([#1987](https://github.com/UK-Export-Finance/mdm-api/issues/1987)) ([031513b](https://github.com/UK-Export-Finance/mdm-api/commit/031513b6fbe6452a9bc395e13f3bef086556486d))
+
 ## [1.65.0](https://github.com/UK-Export-Finance/mdm-api/compare/v1.64.0...v1.65.0) (2026-12-03)
 
 
