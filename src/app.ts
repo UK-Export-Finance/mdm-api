@@ -33,8 +33,14 @@ export class App {
     app.setGlobalPrefix(globalPrefix);
     app.useGlobalPipes(
       new ValidationPipe({
+        // Strip properties that do not have any decorators in the DTO class
         whitelist: true,
+
+        // Automatically transform payloads to be objects typed according to their DTO classes
         transform: true,
+
+        // Do not skip validation for missing properties/param queries. all required properties must be present
+        skipMissingProperties: false,
       }),
     );
 
