@@ -33,16 +33,8 @@ export class App {
     app.setGlobalPrefix(globalPrefix);
     app.useGlobalPipes(
       new ValidationPipe({
-        // Strip properties that do not have any decorators in the DTO class
         whitelist: true,
-
-        // Automatically transform payloads to be objects typed according to their DTO classes
         transform: true,
-
-        // Skip validation for missing properties/param queries. Validated by individual DTOs.
-        // Without this, missing properties would be validated at the global level rather than by individual DTOs.
-        // And API tests for missing query parameterswould still pass even if some properties are missing.
-        skipMissingProperties: true,
       }),
     );
 

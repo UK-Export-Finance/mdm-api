@@ -1,4 +1,4 @@
-import { Controller, Get, Param, Query, UsePipes, ValidationPipe } from '@nestjs/common';
+import { Controller, Get, Param, Query } from '@nestjs/common';
 import { ApiBadRequestResponse, ApiInternalServerErrorResponse, ApiNotFoundResponse, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { AppConfig } from '@ukef/config/app.config';
 import { ODS_SCHEDULE_CLASSIFICATION_TYPE_CODES } from '@ukef/constants';
@@ -244,7 +244,6 @@ export class OdsController {
   }
 
   @Get('currencies/exchange')
-  @UsePipes(new ValidationPipe({ skipMissingProperties: false }))
   @ApiOperation({
     summary: 'Get a currency exchange rate for a source/target currency pair on a given date from ODS',
   })
