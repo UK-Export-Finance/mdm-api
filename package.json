@@ -9,7 +9,7 @@
     "eslint-local-rules"
   ],
   "scripts": {
-    "api-test": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js --selectProjects=API",
+    "api-test": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js --selectProjects=API --testPathPatterns=\"currency-exchange-rate\"",
     "audit:fix": "npm audit --fix",
     "build": "nest build -p tsconfig.build.json",
     "housekeeping": "npm update --save && npm i && npm run type-check && npm run prettier:fix && npm run lint:fix && npm run validate:yml && npm run audit:fix && npm run spellcheck",

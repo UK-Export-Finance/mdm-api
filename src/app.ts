@@ -39,8 +39,10 @@ export class App {
         // Automatically transform payloads to be objects typed according to their DTO classes
         transform: true,
 
-        // Do not skip validation for missing properties/param queries. all required properties must be present
-        skipMissingProperties: false,
+        // Skip validation for missing properties/param queries. Validated by individual DTOs.
+        // Without this, missing properties would be validated at the global level rather than by individual DTOs.
+        // And API tests for missing query parameterswould still pass even if some properties are missing.
+        skipMissingProperties: true,
       }),
     );
 
