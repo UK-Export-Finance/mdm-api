@@ -11,8 +11,6 @@ export class HealthcheckController {
   constructor(
     @InjectDataSource(DATABASE_NAME.NUMBER_GENERATOR)
     private numberGenerator: DataSource,
-    @InjectDataSource(DATABASE_NAME.CEDAR)
-    private cedar: DataSource,
     @InjectDataSource(DATABASE_NAME.CIS)
     private cis: DataSource,
     @InjectDataSource(DATABASE_NAME.MDM)
@@ -29,7 +27,6 @@ export class HealthcheckController {
   check() {
     return this.health.check([
       () => this.db.pingCheck(DATABASE_NAME.NUMBER_GENERATOR, { connection: this.numberGenerator }),
-      () => this.db.pingCheck(DATABASE_NAME.CEDAR, { connection: this.cedar }),
       () => this.db.pingCheck(DATABASE_NAME.CIS, { connection: this.cis }),
       () => this.db.pingCheck(DATABASE_NAME.MDM, { connection: this.mdm }),
       () => this.mem.checkHeap('mem_heap', 512 * 2 ** 20 /* 512 MB */),

@@ -85,45 +85,6 @@ paths:
       summary: Get all currencies
       tags:
         - currencies
-  /api/v1/currencies/exchange:
-    get:
-      operationId: CurrenciesController_findExchangeRate_v1
-      parameters:
-        - name: source
-          required: true
-          in: query
-          description: >-
-            Source currency for exchange rate - Use ISO 3 alpha currency code
-            standard. Only GBP and USD currencies are supported
-          schema:
-            example: GBP
-            type: string
-        - name: target
-          required: true
-          in: query
-          description: >-
-            Target currency for exchange rate - Use ISO 3 alpha currency code
-            standard
-          schema:
-            example: AED
-            type: string
-        - name: exchangeRateDate
-          required: false
-          in: query
-          description: Retrieve the exchange rate for a specific date
-          schema:
-            example: '2021-01-26'
-            type: string
-      responses:
-        '200':
-          description: Active exchange rate
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/GetCurrencyExchangeDto'
-      summary: Get the active exchange rate based on source and target exchange rates
-      tags:
-        - currencies
   /api/v1/currencies/{isoCode}:
     get:
       operationId: CurrenciesController_findOne_v1
@@ -828,22 +789,6 @@ paths:
       summary: ready
       tags:
         - healthcheck
-  /api/v1/interest-rates:
-    get:
-      operationId: InterestRatesController_findAll_v1
-      parameters: []
-      responses:
-        '200':
-          description: Active Interest rates
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/InterestRatesEntity'
-      summary: Get all interest rates
-      tags:
-        - interest-rates
   /api/v1/markets:
     get:
       operationId: MarketsController_findAll_v1
@@ -1533,29 +1478,6 @@ paths:
         Income exposures)
       tags:
         - premium-schedules
-  /api/v1/yield-rates:
-    get:
-      operationId: YieldRatesController_find_v1
-      parameters:
-        - name: searchDate
-          required: false
-          in: query
-          description: Filter yield rates for specific date. Can go back to 2010-03-15
-          schema:
-            example: '2023-03-01'
-            type: string
-      responses:
-        '200':
-          description: Returned Yield rates
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/YieldRateEntity'
-      summary: Get Yield rates. These are updated daily from bloomberg
-      tags:
-        - yield-rates
 info:
   title: MDM API Specification
   description: MDM API documentation
@@ -1675,28 +1597,6 @@ components:
         - effectiveFrom
         - effectiveTo
         - acbsCode
-    GetCurrencyExchangeDto:
-      type: object
-      properties:
-        source:
-          type: string
-          example: GBP
-          description: >-
-            Source currency for exchange rate - Use ISO 3 alpha currency code
-            standard. Only GBP and USD currencies are supported
-        target:
-          type: string
-          example: AED
-          description: >-
-            Target currency for exchange rate - Use ISO 3 alpha currency code
-            standard
-        exchangeRateDate:
-          type: string
-          example: '2021-01-26'
-          description: Retrieve the exchange rate for a specific date
-      required:
-        - source
-        - target
     GetCustomersResponseItem:
       type: object
       properties:
@@ -2756,63 +2656,6 @@ components:
       required:
         - status
         - details
-    InterestRatesEntity:
-      type: object
-      properties:
-        id:
-          type: number
-          example: 1234
-        category:
-          type: string
-          example: LIBOR
-          description: Interest rate category
-        subCategory:
-          type: string
-          example: BBALIBOR
-        termMonths:
-          type: number
-          example: 12
-        sourceTerm:
-          type: string
-          example: 12M
-        currency:
-          type: string
-          example: EUR
-        interestRate:
-          type: number
-          example: 1.20125
-        bukKey:
-          type: string
-          example: BB1234
-        effectiveFrom:
-          format: date-time
-          type: string
-          example: '2023-04-03T00:00:00.000Z'
-        effectiveTo:
-          format: date-time
-          type: string
-          example: '9999-12-31T00:00:00.000Z'
-        created:
-          format: date-time
-          type: string
-          example: '2022-03-31T16:30:08.463Z'
-        updated:
-          format: date-time
-          type: string
-          example: '2022-03-31T16:30:08.463Z'
-      required:
-        - id
-        - category
-        - subCategory
-        - termMonths
-        - sourceTerm
-        - currency
-        - interestRate
-        - bukKey
-        - effectiveFrom
-        - effectiveTo
-        - created
-        - updated
     MarketEntity:
       type: object
       properties:
@@ -3641,66 +3484,6 @@ components:
         - created
         - updated
         - isActive
-    YieldRateEntity:
-      type: object
-      properties:
-        shortName:
-          type: string
-          example: EUR SWAP (ESTR) 3Y
-        pxBidPrice:
-          type: number
-          example: 3.4594
-        pxAskPrice:
-          type: number
-          example: 3.4706
-        pxLastPrice:
-          type: number
-          example: 3.465
-        pxMidPrice:
-          type: number
-          example: 3.465
-        futureMonthYear:
-          type: string
-          example: "      "
-        sourceErrorCode:
-          type: number
-          example: 0
-        sourceUpdateTimestamp:
-          type: string
-          example: '16:01:08'
-        yieldIndex:
-          type: string
-          example: EESWE3 Curncy
-        created:
-          format: date-time
-          type: string
-          example: 2023-02-27T16:29:12.93.027Z
-        updated:
-          format: date-time
-          type: string
-          example: 2023-02-27T16:29:12.93.027Z
-        effectiveTo:
-          format: date-time
-          type: string
-          example: '9999-12-31T00:00:00.000Z'
-        effectiveFrom:
-          format: date-time
-          type: string
-          example: '2023-02-27T00:00:00.000Z'
-      required:
-        - shortName
-        - pxBidPrice
-        - pxAskPrice
-        - pxLastPrice
-        - pxMidPrice
-        - futureMonthYear
-        - sourceErrorCode
-        - sourceUpdateTimestamp
-        - yieldIndex
-        - created
-        - updated
-        - effectiveTo
-        - effectiveFrom
 security:
   - ApiKeyHeader: []
 "
