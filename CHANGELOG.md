@@ -1,5 +1,33 @@
 # Changelog
 
+## [1.66.1](https://github.com/UK-Export-Finance/mdm-api/compare/v1.66.0...v1.66.1) (2026-12-11)
+
+
+### Bug Fixes
+
+* **APIM-31153:** ods - currencies exchange - validation ([#1995](https://github.com/UK-Export-Finance/mdm-api/issues/1995)) ([5c690f7](https://github.com/UK-Export-Finance/mdm-api/commit/5c690f7f14e213573db052618d1f35ca291e6d77))
+
+## [1.66.0](https://github.com/UK-Export-Finance/mdm-api/compare/v1.65.0...v1.66.0) (2026-12-07)
+
+
+### Features
+
+* **APIM-31306:** ods - get yield rates ([#1987](https://github.com/UK-Export-Finance/mdm-api/issues/1987)) ([031513b](https://github.com/UK-Export-Finance/mdm-api/commit/031513b6fbe6452a9bc395e13f3bef086556486d))
+
+## [1.65.0](https://github.com/UK-Export-Finance/mdm-api/compare/v1.64.0...v1.65.0) (2026-12-03)
+
+
+### Features
+
+* **APIM-31153:** ods - get exchange rate ([#1983](https://github.com/UK-Export-Finance/mdm-api/issues/1983)) ([8a01629](https://github.com/UK-Export-Finance/mdm-api/commit/8a01629050afea1e34610e9f9d253683a0dd2942))
+
+## [1.64.0](https://github.com/UK-Export-Finance/mdm-api/compare/v1.63.0...v1.64.0) (2026-12-02)
+
+
+### Features
+
+* **APIM-31154:** ods - get interest-rates ([#1979](https://github.com/UK-Export-Finance/mdm-api/issues/1979)) ([dee6917](https://github.com/UK-Export-Finance/mdm-api/commit/dee6917d17ed09f2be4aa33f3183443ad6488c28))
+
 ## [1.63.0](https://github.com/UK-Export-Finance/mdm-api/compare/v1.62.0...v1.63.0) (2026-11-23)
 
 

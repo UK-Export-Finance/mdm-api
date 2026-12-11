@@ -1,15 +1,18 @@
 import { Injectable, InternalServerErrorException, NotFoundException } from '@nestjs/common';
 import { PinoLogger } from 'nestjs-pino';
-import { COMPANIES, STORED_PROCEDURE } from '@ukef/constants';
+import { COMPANIES, DATE, STORED_PROCEDURE } from '@ukef/constants';
 import {
   isStoredProcedureResultEmpty,
   mapBusinessCentre,
   mapBusinessCentres,
+  mapCurrencyExchangeRates,
   mapFeeType,
   mapFeeTypes,
   mapIndustries,
   mapIndustry,
   mapIndustryCodes,
+  mapInterestRates,
+  mapYieldRates,
 } from '@ukef/helpers';
 import { mapDomCompoundingIndices } from '@ukef/helpers/map-dom-compounding-indices';
 import { mapDomCurrencies } from '@ukef/helpers/map-dom-currencies';
@@ -28,13 +31,19 @@ import { GetDomInterestRateTickersResponseDto } from '@ukef/modules/dom/dto/get-
 import {
   GetFeeTypeOdsResponseDto,
   GetFeeTypeResponseDto,
+  GetCurrencyExchangeRateOdsResponseDto,
+  GetCurrencyExchangeRateResponseDto,
   GetIndustryOdsResponseDto,
   GetIndustryResponseDto,
+  GetInterestRateOdsResponseDto,
+  GetInterestRateResponseDto,
   GetOdsBusinessCentreOdsResponseNonWorkingDayResponse,
   GetOdsCustomerResponse,
   GetOdsDealResponse,
   GetSicCodeToUkefIndustryOdsResponseDto,
   GetSicCodeToUkefIndustryResponseDto,
+  GetYieldRateOdsResponseDto,
+  GetYieldRateResponseDto,
   ODS_ENTITIES,
   ODS_QUERY_PARAM_VALUES,
   OdsBusinessCentreOdsResponse,
@@ -673,6 +682,165 @@ export class OdsService {
       this.logger.error('Error getting interest rates for %s from ODS %o', rateCode, error);
 
       throw new InternalServerErrorException(`Error getting interest rates for ${rateCode} from ODS`, { cause: error });
+    }
+  }
+
+  /**
+   * Gets all currently-active interest rates from the ODS `legacy_interest_rate` query.
+   *
+   * @returns {Promise<GetInterestRateResponseDto[]>} The interest rates
+   * @throws {InternalServerErrorException} If there is an error trying to get the interest rates
+   */
+  async getLegacyInterestRates(): Promise<GetInterestRateResponseDto[]> {
+    try {
+      this.logger.info('Getting legacy interest rates from ODS');
+
+      const storedProcedureInput = this.odsStoredProcedureService.createInput({
+        entityToQuery: ODS_ENTITIES.LEGACY_INTEREST_RATE,
+        queryParameters: {
+          interest_rate_datetime: DATE.MAXIMUM_LIMIT,
+        },
+      });
+
+      const storedProcedureResult = await this.odsStoredProcedureService.call(storedProcedureInput);
+
+      const storedProcedureJson: OdsStoredProcedureOutputBody<GetInterestRateOdsResponseDto[]> = JSON.parse(storedProcedureResult);
+
+      if (storedProcedureJson?.status !== STORED_PROCEDURE.SUCCESS) {
+        this.logger.error('Error getting legacy interest rates from ODS stored procedure, output %o', storedProcedureResult);
+
+        throw new Error('Error getting legacy interest rates from ODS stored procedure');
+      }
+
+      if (isStoredProcedureResultEmpty(storedProcedureJson) || storedProcedureJson?.results === undefined) {
+        this.logger.error('Error getting legacy interest rates from ODS stored procedure - empty/undefined, output %o', storedProcedureResult);
+
+        return [];
+      }
+
+      return mapInterestRates(storedProcedureJson.results);
+    } catch (error) {
+      this.logger.error('Error getting legacy interest rates from ODS %o', error);
+
+      throw new InternalServerErrorException('Error getting legacy interest rates from ODS', { cause: error });
+    }
+  }
+
+  /**
+   * Gets a currency exchange rate for a source/target currency pair on a given date, from the ODS `legacy_currency_exchange_rate` query.
+   * @param {string} source The ISO 3 alpha code of the source currency
+   * @param {string} target The ISO 3 alpha code of the target currency
+   * @param {string} [exchangeRateDate] Optional exchange rate date to retrieve. Defaults to now.
+   *
+   * @returns {Promise<GetCurrencyExchangeRateResponseDto[]>} The currency exchange rates
+   * @throws {InternalServerErrorException} If there is an error trying to get the currency exchange rate, or if ODS
+   * reports a non-zero result count without providing the corresponding results
+   */
+  async getLegacyCurrencyExchangeRate(source: string, target: string, optionalExchangeRateDate?: string): Promise<GetCurrencyExchangeRateResponseDto[]> {
+    const exchangeRateDate = optionalExchangeRateDate ?? new Date().toISOString();
+
+    try {
+      this.logger.info('Getting legacy currency exchange rate for %s-%s on %s from ODS', source, target, exchangeRateDate);
+
+      const storedProcedureInput = this.odsStoredProcedureService.createInput({
+        entityToQuery: ODS_ENTITIES.LEGACY_CURRENCY_EXCHANGE_RATE,
+        queryParameters: {
+          source_currency_iso_code: source,
+          target_currency_iso_code: target,
+          currency_exchange_rate_datetime: exchangeRateDate,
+        },
+      });
+
+      const storedProcedureResult = await this.odsStoredProcedureService.call(storedProcedureInput);
+
+      const storedProcedureJson: OdsStoredProcedureOutputBody<GetCurrencyExchangeRateOdsResponseDto[]> = JSON.parse(storedProcedureResult);
+
+      if (storedProcedureJson?.status !== STORED_PROCEDURE.SUCCESS) {
+        this.logger.error(
+          'Error getting legacy currency exchange rate for %s-%s on %s from ODS stored procedure, output %o',
+          source,
+          target,
+          exchangeRateDate,
+          storedProcedureResult,
+        );
+
+        throw new Error(`Error getting legacy currency exchange rate for ${source}-${target} on ${exchangeRateDate} from ODS stored procedure`);
+      }
+
+      if (storedProcedureJson?.total_result_count === 0) {
+        return [];
+      }
+
+      if (storedProcedureJson?.results === undefined) {
+        this.logger.error(
+          'Error getting legacy currency exchange rate for %s-%s on %s from ODS stored procedure - a positive result count was reported with no results, output %o',
+          source,
+          target,
+          exchangeRateDate,
+          storedProcedureResult,
+        );
+
+        throw new Error(
+          `Error getting legacy currency exchange rate for ${source}-${target} on ${exchangeRateDate} from ODS stored procedure - missing results`,
+        );
+      }
+
+      return mapCurrencyExchangeRates(storedProcedureJson.results);
+    } catch (error) {
+      this.logger.error('Error getting legacy currency exchange rate for %s-%s on %s from ODS %o', source, target, exchangeRateDate, error);
+
+      throw new InternalServerErrorException(`Error getting legacy currency exchange rate for ${source}-${target} on ${exchangeRateDate} from ODS`, {
+        cause: error,
+      });
+    }
+  }
+
+  /**
+   * Gets all currently-active yield rates from the ODS `legacy_yield_rate` query.
+   *
+   * @returns {Promise<GetYieldRateResponseDto[]>} The yield rates
+   * @throws {InternalServerErrorException} If there is an error trying to get the yield rates, or if ODS
+   * reports a non-zero result count without providing the corresponding results
+   */
+  async getLegacyYieldRates(): Promise<GetYieldRateResponseDto[]> {
+    try {
+      this.logger.info('Getting legacy yield rates from ODS');
+
+      const storedProcedureInput = this.odsStoredProcedureService.createInput({
+        entityToQuery: ODS_ENTITIES.LEGACY_YIELD_RATE,
+        queryParameters: {
+          yield_rate_datetime: DATE.MAXIMUM_LIMIT,
+        },
+      });
+
+      const storedProcedureResult = await this.odsStoredProcedureService.call(storedProcedureInput);
+
+      const storedProcedureJson: OdsStoredProcedureOutputBody<GetYieldRateOdsResponseDto[]> = JSON.parse(storedProcedureResult);
+
+      if (storedProcedureJson?.status !== STORED_PROCEDURE.SUCCESS) {
+        this.logger.error('Error getting legacy yield rates from ODS stored procedure, output %o', storedProcedureResult);
+
+        throw new Error('Error getting legacy yield rates from ODS stored procedure');
+      }
+
+      if (storedProcedureJson?.total_result_count === 0) {
+        return [];
+      }
+
+      if (storedProcedureJson?.results === undefined) {
+        this.logger.error(
+          'Error getting legacy yield rates from ODS stored procedure - a positive result count was reported with no results, output %o',
+          storedProcedureResult,
+        );
+
+        throw new Error('Error getting legacy yield rates from ODS stored procedure - missing results');
+      }
+
+      return mapYieldRates(storedProcedureJson.results);
+    } catch (error) {
+      this.logger.error('Error getting legacy yield rates from ODS %o', error);
+
+      throw new InternalServerErrorException('Error getting legacy yield rates from ODS', { cause: error });
     }
   }
 

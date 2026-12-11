@@ -1,4 +1,4 @@
-import { Controller, Get, Param } from '@nestjs/common';
+import { Controller, Get, Param, Query } from '@nestjs/common';
 import { ApiBadRequestResponse, ApiInternalServerErrorResponse, ApiNotFoundResponse, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { AppConfig } from '@ukef/config/app.config';
 import { ODS_SCHEDULE_CLASSIFICATION_TYPE_CODES } from '@ukef/constants';
@@ -11,14 +11,17 @@ import {
   GetAdditionalRateResponseDto,
   GetBaseRateResponseDto,
   GetCounterpartyRoleResponseDto,
+  GetCurrencyExchangeRateResponseDto,
   GetFacilityCategoryResponseDto,
   GetFeeTypeResponseDto,
   GetIndustryResponseDto,
+  GetInterestRateResponseDto,
   GetObligationSubtypeResponseDto,
   GetOdsAccrualFrequencyParamDto,
   GetOdsAccrualScheduleParamDto,
   GetOdsAdditionalRateParamDto,
   GetOdsBaseRateParamDto,
+  GetOdsCurrencyExchangeRateQueryDto,
   GetOdsCustomerParamDto,
   GetOdsCustomerResponse,
   GetOdsDealParamDto,
@@ -28,6 +31,7 @@ import {
   GetOdsObligationSubtypeParamDto,
   GetOdsUkefIndustryCodeParamDto,
   GetSicCodeToUkefIndustryResponseDto,
+  GetYieldRateResponseDto,
   ObligationSubtypeWithProductTypeDto,
 } from './dto';
 import { OdsService } from './ods.service';
@@ -239,6 +243,25 @@ export class OdsController {
     return this.odsCounterpartyRoleService.findOne(param.roleType);
   }
 
+  @Get('currencies/exchange')
+  @ApiOperation({
+    summary: 'Get a currency exchange rate for a source/target currency pair on a given date from ODS',
+  })
+  @ApiOkResponse({
+    description: 'ODS currency exchange rate',
+    isArray: true,
+    type: GetCurrencyExchangeRateResponseDto,
+  })
+  @ApiBadRequestResponse({
+    description: 'Bad request',
+  })
+  @ApiInternalServerErrorResponse({
+    description: 'Internal server error',
+  })
+  getLegacyCurrencyExchangeRate(@Query() query: GetOdsCurrencyExchangeRateQueryDto): Promise<GetCurrencyExchangeRateResponseDto[]> {
+    return this.odsService.getLegacyCurrencyExchangeRate(query.source, query.target, query.exchangeRateDate);
+  }
+
   @Get('customers/:urn')
   @ApiOperation({
     summary: 'Get a customer from ODS',
@@ -353,6 +376,38 @@ export class OdsController {
   })
   findFeeType(@Param() param: GetOdsFeeTypeParamDto): Promise<GetFeeTypeResponseDto> {
     return this.odsService.findFeeType(param.feeTypeCode);
+  }
+
+  @Get('interest-rates')
+  @ApiOperation({
+    summary: 'Get all currently-active interest rates from ODS',
+  })
+  @ApiOkResponse({
+    description: 'ODS interest rates',
+    isArray: true,
+    type: GetInterestRateResponseDto,
+  })
+  @ApiInternalServerErrorResponse({
+    description: 'Internal server error',
+  })
+  getLegacyInterestRates(): Promise<GetInterestRateResponseDto[]> {
+    return this.odsService.getLegacyInterestRates();
+  }
+
+  @Get('yield-rates')
+  @ApiOperation({
+    summary: 'Get all currently-active yield rates from ODS',
+  })
+  @ApiOkResponse({
+    description: 'ODS yield rates',
+    isArray: true,
+    type: GetYieldRateResponseDto,
+  })
+  @ApiInternalServerErrorResponse({
+    description: 'Internal server error',
+  })
+  getLegacyYieldRates(): Promise<GetYieldRateResponseDto[]> {
+    return this.odsService.getLegacyYieldRates();
   }
 
   @Get('obligation-subtypes')
