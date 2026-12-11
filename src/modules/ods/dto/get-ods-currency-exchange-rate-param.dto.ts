@@ -4,6 +4,7 @@ import { EXAMPLES } from '@ukef/constants';
 
 export class GetOdsCurrencyExchangeRateQueryDto {
   @ApiProperty({
+    required: true,
     example: EXAMPLES.CURRENCIES.USD.ISO_CODE,
     description: 'Source currency for exchange rate - Use ISO 3 alpha currency code standard',
   })
@@ -11,6 +12,7 @@ export class GetOdsCurrencyExchangeRateQueryDto {
   readonly source: string;
 
   @ApiProperty({
+    required: true,
     example: EXAMPLES.CURRENCIES.JPY.ISO_CODE,
     description: 'Target currency for exchange rate - Use ISO 3 alpha currency code standard',
   })
