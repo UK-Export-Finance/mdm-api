@@ -4,7 +4,7 @@ import { EXAMPLES } from '@ukef/constants';
 /**
  * The response received from the ODS `legacy_currency_exchange_rate` query.
  *
- * Unlike most ODS entities, this one returns data pre-shaped to match the historic CEDAR
+ * Unlike most ODS entities, this one returns data pre-shaped to match the historic data.
  * `DWD_CURRENCY_EXCHANGE_RATE` column names (SCREAMING_SNAKE_CASE), hence the property names here.
  */
 export class GetCurrencyExchangeRateOdsResponseDto {

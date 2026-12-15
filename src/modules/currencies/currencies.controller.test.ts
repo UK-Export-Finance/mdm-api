@@ -3,9 +3,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 
 import { CurrenciesController } from './currencies.controller';
 import { CurrenciesService } from './currencies.service';
-import { GetCurrencyExchangeDto } from './dto';
 import { CurrencyEntity } from './entities/currency.entity';
-import { CurrencyExchangeEntity } from './entities/currency-exchange.entity';
 
 describe('CurrenciesController', () => {
   let currencyController: CurrenciesController;
@@ -21,7 +19,6 @@ describe('CurrenciesController', () => {
           useValue: {
             findAll: jest.fn<CurrenciesService['findAll']>().mockResolvedValue([new CurrencyEntity()]),
             findOne: jest.fn<CurrenciesService['findOne']>().mockResolvedValue([new CurrencyEntity()]),
-            findExchangeRate: jest.fn<CurrenciesService['findExchangeRate']>().mockResolvedValue([new CurrencyExchangeEntity()]),
           },
         },
       ],
@@ -51,16 +48,6 @@ describe('CurrenciesController', () => {
 
       expect(currencyService.findOne).toHaveBeenCalledTimes(1);
       expect(currencyService.findOne).toHaveBeenCalledWith('GBP');
-    });
-  });
-
-  describe('findCurrencyExchange()', () => {
-    it('should return currency exchange rate', async () => {
-      const query = new GetCurrencyExchangeDto();
-      await currencyController.findExchangeRate(query);
-
-      expect(currencyService.findExchangeRate).toHaveBeenCalledTimes(1);
-      expect(currencyService.findExchangeRate).toHaveBeenCalledWith(query.source, query.target, query.exchangeRateDate);
     });
   });
 });
