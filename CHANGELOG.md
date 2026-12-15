@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.66.1](https://github.com/UK-Export-Finance/mdm-api/compare/v1.66.0...v1.66.1) (2026-12-11)
+
+
+### Bug Fixes
+
+* **APIM-31153:** ods - currencies exchange - validation ([#1995](https://github.com/UK-Export-Finance/mdm-api/issues/1995)) ([5c690f7](https://github.com/UK-Export-Finance/mdm-api/commit/5c690f7f14e213573db052618d1f35ca291e6d77))
+
 ## [1.66.0](https://github.com/UK-Export-Finance/mdm-api/compare/v1.65.0...v1.66.0) (2026-12-07)
 
 
