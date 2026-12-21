@@ -17,7 +17,7 @@
 # 1. Push to the `dev`, `dev1`, `staging` and `production` branches only.
 # 2. Any modifications to atleast one of the `paths` targets.
 
-# TMP Edit to deployment: 3!
+# TMP Edit to deployment: 4!
 
 name: Deployment 🚀
 run-name: APIM deployment for ${{ github.repository }}
