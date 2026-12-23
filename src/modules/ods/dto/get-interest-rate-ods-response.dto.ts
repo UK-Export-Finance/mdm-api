@@ -4,7 +4,7 @@ import { EXAMPLES } from '@ukef/constants';
 /**
  * The response received from the ODS `legacy_interest_rate` query.
  *
- * Unlike most ODS entities, this one returns data pre-shaped to match the historic CEDAR
+ * Unlike most ODS entities, this one returns data pre-shaped to match the historic data.
  * `DWR_INT_RATE` column names (SCREAMING_SNAKE_CASE), hence the property names here.
  */
 export class GetInterestRateOdsResponseDto {
