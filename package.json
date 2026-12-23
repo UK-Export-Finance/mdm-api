@@ -49,7 +49,7 @@
   },
   "overrides": {
     "glob": "14.0.2",
-    "minimatch": "11.0.12",
+    "minimatch": "11.0.22",
     "test-exclude": "8.0.0"
   },
   "dependencies": {
@@ -62,7 +62,7 @@
     "@nestjs/swagger": "12.2.0",
     "@nestjs/terminus": "12.2.1",
     "@nestjs/typeorm": "12.0.4",
-    "axios": "1.22.0",
+    "axios": "1.23.0",
     "class-transformer": "0.5.1",
     "class-validator": "0.15.1",
     "compression": "1.8.2",
